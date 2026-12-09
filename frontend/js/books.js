@@ -18,6 +18,14 @@ function renderBooks(books)
     const listDiv = document.getElementById('book-list');
     listDiv.innerHTML = '';
 
+    if(books.length === 0){
+        const message = allBooks.length === 0 ?
+            'No books yet. Click "+Add book" to add your first one.' :
+            'No books match your search.';
+        listDiv.innerHTML = `<p class="empty-message">${message}</p>`;
+        return;
+    }
+
     books.forEach(book =>
     {
         listDiv.innerHTML +=
@@ -38,6 +46,14 @@ function renderBooks(books)
 }
 export async function loadBooks()
 {
+    const listDiv = document.getElementById('book-list');
+    const showLoading = allBooks.length === 0;
+
+    if(showLoading)
+    {
+        listDiv.innerHTML = '<p class=empty-message">Loading books...</p>';
+    }
+
     const response = await authFetch(`${API}/books`);
     if(!response.ok) return;
     allBooks = await response.json();
