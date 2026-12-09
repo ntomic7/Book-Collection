@@ -11,6 +11,12 @@ CREATE TABLE books
     title   VARCHAR(100) NOT NULL,
     author  VARCHAR(100) NOT NULL,
     genre   VARCHAR(100) NOT NULL,
-    rating  INTEGER      NOT NULL CHECK (rating BETWEEN 1 AND 5),
-    user_id INTEGER      NOT NULL REFERENCES users (id) ON DELETE CASCADE
+    rating  INTEGER CHECK (rating BETWEEN 1 AND 5),
+    status VARCHAR(20) NOT NULL DEFAULT 'want_to_read'
+        CHECK (status IN ('want_to_read', 'reading', 'finished')),
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        CONSTRAINT rating_only_when_finished CHECK (
+            (status = 'finished' AND rating IS NOT NULL)
+                OR (status <> 'finished' AND rating IS NULL)
+            )
 );

@@ -47,9 +47,10 @@ def get_genres():
 def add_book(book: BookCreate, user_id: int = Depends(get_current_user_id)):
     with get_connection() as conn:
         with conn.cursor() as cur:
-            cur.execute("INSERT INTO books (title, author, genre, rating, user_id)"
-                        " VALUES (%s, %s, %s, %s, %s) RETURNING *",
-                        (book.title, book.author, book.genre, book.rating, user_id))
+            cur.execute(
+                "INSERT INTO books (title, author, genre, rating, user_id, status) "
+                "VALUES (%s, %s, %s, %s, %s, %s) RETURNING *",
+                (book.title, book.author, book.genre, book.rating, user_id, book.status))
             new_book = cur.fetchone()
         conn.commit()
     return new_book
@@ -60,10 +61,11 @@ def update_book(book_id: int, updated_book: BookCreate,
 
     with get_connection() as conn:
         with conn.cursor() as cur:
-            cur.execute("UPDATE books SET title = %s, author = %s, genre = %s,"
-                        " rating = %s WHERE id = %s AND user_id = %s RETURNING * ",
-                        (updated_book.title, updated_book.author,
-                         updated_book.genre, updated_book.rating, book_id, user_id))
+            cur.execute(
+                "UPDATE books SET title = %s, author = %s, genre = %s, rating = %s, status = %s "
+                "WHERE id = %s AND user_id = %s RETURNING *",
+                (updated_book.title, updated_book.author, updated_book.genre,
+                 updated_book.rating, updated_book.status, book_id, user_id))
             new_book = cur.fetchone()
 
             if new_book is None:

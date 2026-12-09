@@ -6,9 +6,9 @@ DEMO_USERS = {
     "demo_1": {
         "password": "demo12345",
         "books": [
-            ("A Court of Thorns and Roses", "Sarah J Maas", "Fantasy", 4),
-            ("Mistborn", "Brandon Sanderson", "Fantasy", 5),
-            ("Red Rising", "Pierce Brown", "Science Fiction", 5),
+            ("Mistborn", "Brandon Sanderson", "Fantasy", 5, "finished"),
+            ("Red Rising", "Pierce Brown", "Science Fiction", None, "reading"),
+            ("Dracula", "Bram Stoker", "Horror", None, "want_to_read"),
         ],
     },
     "demo_2": {
@@ -33,11 +33,11 @@ def seed():
 
                 cur.execute("DELETE FROM books WHERE user_id = %s", (user_id,))
 
-                for title, author, genre, rating in data["books"]:
+                for title, author, genre, rating, status in data["books"]:
                     assert genre in GENRES, f"{genre} is not in GENRES"
-                    cur.execute("INSERT INTO books (title, author, genre, rating, user_id) "
-                                "VALUES (%s,%s,%s,%s,%s)",
-                                (title, author, genre, rating, user_id))
+                    cur.execute("INSERT INTO books (title, author, genre, rating, status, user_id) "
+                                "VALUES (%s,%s,%s,%s,%s,%s)",
+                                (title, author, genre, rating, status, user_id))
                 print(f"Reset {username} with {len(data['books'])} books")
 
         conn.commit()
