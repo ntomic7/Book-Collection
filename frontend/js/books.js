@@ -13,6 +13,26 @@ function checkForHtmlSyntax(text)
     return div.innerHTML;
 }
 
+const SORTERS = {
+    'newest': (a, b) => b.id - a.id,
+    'title-asc': (a, b) => a.title.localeCompare(b.title),
+    'title-desc': (a, b) => b.title.localeCompare(a.title),
+    'author-asc': (a, b) => a.author.localeCompare(b.author),
+    'genre-asc': (a, b) => a.genre.localeCompare(b.genre),
+    'rating-desc': (a, b) => b.rating - a.rating,
+    'rating-asc': (a, b) => a.rating - b.rating,
+}
+function updateList()
+{
+    const query = document.getElementById('search-box').value.toLowerCase();
+    const sortKey = document.getElementById('sort-select').value;
+
+    const visible = allBooks.filter(book => book.title.toLowerCase().includes(query))
+        .sort(SORTERS[sortKey]);
+
+    renderBooks(visible);
+}
+
 function renderBooks(books)
 {
     const listDiv = document.getElementById('book-list');
@@ -57,7 +77,7 @@ export async function loadBooks()
     const response = await authFetch(`${API}/books`);
     if(!response.ok) return;
     allBooks = await response.json();
-    renderBooks(allBooks);
+    updateList();
 }
 export function clearBooks()
 {
@@ -66,15 +86,10 @@ export function clearBooks()
 }
 
 // SEARCH FOR A BOOK
-document.getElementById('search-box').addEventListener(
-    'input', function()
-    {
-        const query = this.value.toLowerCase();
+document.getElementById('search-box').addEventListener('input', updateList);
 
-        const filtered = allBooks.filter(book => book.title.toLowerCase().includes(query));
-
-        renderBooks(filtered);
-    });
+// SORT BOOKS
+document.getElementById('sort-select').addEventListener('change', updateList);
 
 // ADD NEW BOOK
 document.getElementById('add-book-form').addEventListener(

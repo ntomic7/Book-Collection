@@ -66,6 +66,14 @@ input:focus {
 	background: var(--bg-card);
 	color: var(--primary);
 }
+#sort-select {
+	padding: 8px 10px;
+	border: 1px solid var(--border-input);
+	border-radius: 5px;
+	font-size: 14px;
+	color: #484e9c;
+	background: var(--bg-card);
+}
 
 /* ---------- BUTTONS ---------- */
 button {
@@ -103,6 +111,7 @@ button[type="submit"]:hover,
 #book-list button {
 	margin-left: 6px;
 	background-color: #fcddb5;
+	color: var(--text-accent-soft);
 }
 #book-list button:hover {
 	background-color: #e8cda9;
