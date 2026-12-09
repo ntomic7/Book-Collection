@@ -6,7 +6,10 @@
 	--text-accent-dark: #393e75;
 	--text-accent-soft: #484e9c;
 
+	--bttn-hover: #d3cfdd;
+
 	--primary: #808bea;
+	--text-primary: #e6e8fa;
 
 	--border: #ddd;
 	--border-input: #ccc;
@@ -34,6 +37,13 @@ h3 {
 }
 .hidden {
 	display: none;
+}
+.toolbar {
+	display: flex;
+	gap: 8px;
+	flex-wrap: wrap;
+	align-items: center;
+	margin: 12px 0;
 }
 
 /* ---------- FORMS AND INPUTS ---------- */
@@ -66,13 +76,35 @@ input:focus {
 	background: var(--bg-card);
 	color: var(--primary);
 }
-#sort-select {
+#sort-select, .modal select {
 	padding: 8px 10px;
 	border: 1px solid var(--border-input);
 	border-radius: 5px;
 	font-size: 14px;
 	color: #484e9c;
+	background: white;
+}
+#sort-select{
 	background: var(--bg-card);
+}
+
+/* ---------- STATUS TABS ---------- */
+.status-tabs {
+	display: flex;
+	gap: 8px;
+	flex-wrap: wrap;
+	margin: 12px 0;
+}
+.status-tabs .tab {
+	background-color: var(--bg-button-secondary);
+	color: var(--text-accent);
+}
+.status-tabs .tab:hover {
+	background-color: var(--bttn-hover);
+}
+.status-tabs .tab.active {
+	background-color: var(--primary);
+	color: var(--text-primary);
 }
 
 /* ---------- BUTTONS ---------- */
@@ -86,7 +118,7 @@ button {
 button[type="submit"],
 #add-book-button {
 	background-color: var(--primary);
-	color: #e6e8fa;
+	color: var(--text-primary);
 }
 button[type="submit"]:hover,
 #add-book-button:hover {
@@ -98,7 +130,7 @@ button[type="submit"]:hover,
 	color: var(--text-accent);
 }
 .cancel-button:hover {
-	background-color: #d3cfdd;
+	background-color: var(--bttn-hover);
 }
 
 /* ---------- BOOK LIST ---------- */

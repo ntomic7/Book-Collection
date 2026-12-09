@@ -5,6 +5,7 @@ import {openEditModal, closeEditModal, closeAddModal} from "./modals.js";
 
 let allBooks = [];
 let editingId = null;
+let currentStatus = 'all';
 
 function checkForHtmlSyntax(text)
 {
@@ -13,6 +14,34 @@ function checkForHtmlSyntax(text)
     return div.innerHTML;
 }
 
+// READING STATUS FUNCS
+const STATUS_LABELS  = {
+    want_to_read: "Want to read",
+    reading: "Reading",
+    finished: "Finished",
+};
+function setUpStatusField(statusId, ratingId)
+{
+    const status = document.getElementById(statusId);
+    const rating = document.getElementById(ratingId);
+
+    function sync(){
+        const finished = status.value === 'finished';
+        rating.classList.toggle('hidden', !finished);
+        rating.required = finished;
+        if(!finished) rating.value = '';
+    }
+
+    status.addEventListener('change', sync);
+    status.form.addEventListener('reset', () => setTimeout(sync, 0));
+
+    sync();
+    return sync;
+}
+const syncAddStatus = setUpStatusField('status', 'rating');
+const syncEditStatus = setUpStatusField('edit-status', 'edit-rating');
+
+// SHOW BOOKS FUNCS
 const SORTERS = {
     'newest': (a, b) => b.id - a.id,
     'title-asc': (a, b) => a.title.localeCompare(b.title),
@@ -27,12 +56,12 @@ function updateList()
     const query = document.getElementById('search-box').value.toLowerCase();
     const sortKey = document.getElementById('sort-select').value;
 
-    const visible = allBooks.filter(book => book.title.toLowerCase().includes(query))
+    const visible = allBooks.filter(book => currentStatus === 'all' || book.status === currentStatus)
+        .filter(book => book.title.toLowerCase().includes(query))
         .sort(SORTERS[sortKey]);
 
     renderBooks(visible);
 }
-
 function renderBooks(books)
 {
     const listDiv = document.getElementById('book-list');
@@ -54,7 +83,8 @@ function renderBooks(books)
 					<strong>${checkForHtmlSyntax(book.title)}</strong>
 					 <span class="author">by ${checkForHtmlSyntax(book.author)}</span>
 					<br>
-					<small>${checkForHtmlSyntax(book.genre)} ~ rating: ${book.rating}</small>
+					<small>${checkForHtmlSyntax(book.genre)} ~ ${STATUS_LABELS[book.status]}
+                        ${book.rating ? ' ~ rating: ' + book.rating : ''}</small>
 				</div>
 
 				<div class="book-actions">
@@ -79,11 +109,6 @@ export async function loadBooks()
     allBooks = await response.json();
     updateList();
 }
-export function clearBooks()
-{
-    allBooks = [];
-    document.getElementById('book-list').innerHTML = '';
-}
 
 // SEARCH FOR A BOOK
 document.getElementById('search-box').addEventListener('input', updateList);
@@ -91,17 +116,32 @@ document.getElementById('search-box').addEventListener('input', updateList);
 // SORT BOOKS
 document.getElementById('sort-select').addEventListener('change', updateList);
 
+document.getElementById('status-tabs').addEventListener('click', function(event)
+{
+    const tab = event.target.closest('button[data-status]');
+    if (!tab) return;
+
+    currentStatus = tab.dataset.status;
+
+    document.querySelectorAll('#status-tabs .tab').forEach(t =>
+        t.classList.toggle('active', t === tab));
+
+    updateList();
+});
+
 // ADD NEW BOOK
 document.getElementById('add-book-form').addEventListener(
     'submit', async function(event)
     {
         event.preventDefault();
 
+        const status = document.getElementById('status').value;
         const newBook =
             {
                 title: document.getElementById('title').value,
                 author: document.getElementById('author').value,
                 genre: document.getElementById('genre').value,
+                status: status,
                 rating: parseInt(document.getElementById('rating').value)
             };
 
@@ -125,17 +165,19 @@ document.getElementById('add-book-form').addEventListener(
         closeAddModal();
     });
 
-// UPDAT BOOK
+// UPDATE BOOK
 document.getElementById('edit-book-form').addEventListener(
     'submit', async function(event)
     {
         event.preventDefault();
 
+        const status = document.getElementById('edit-status').value;
         const updatedBook =
             {
                 title: document.getElementById('edit-title').value,
                 author: document.getElementById('edit-author').value,
                 genre: document.getElementById('edit-genre').value,
+                status: status,
                 rating: parseInt(document.getElementById('edit-rating').value)
             };
 
@@ -181,12 +223,18 @@ function startEdit(id)
     document.getElementById('edit-title').value = book.title;
     document.getElementById('edit-author').value = book.author;
     document.getElementById('edit-genre').value = book.genre;
+    document.getElementById('edit-status').value = book.status;
     document.getElementById('edit-rating').value = book.rating;
+    syncEditStatus();
     openEditModal();
-
 }
 
 // DELETE BOOK
+export function clearBooks()
+{
+    allBooks = [];
+    document.getElementById('book-list').innerHTML = '';
+}
 async function deleteBook(bookId)
 {
     const confirmed = confirm('Are you sure you want to delete this book?');
@@ -202,6 +250,5 @@ async function deleteBook(bookId)
         showError(extractErrorMessage(error));
         return;
     }
-
     loadBooks();
 }
