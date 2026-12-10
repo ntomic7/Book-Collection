@@ -1,8 +1,8 @@
 import {showError} from "./errors.js";
-import {openAddModal, closeAddModal, openEditModal, closeEditModal} from "./modals.js";
+import {closeBookModal} from "./modals.js";
 import {loadGenres, setupGenrePicker} from "./genres.js";
 import{get_token, authenticate, setSessionExpiredHandler} from "./auth.js";
-import {clearBooks, loadBooks} from "./books.js";
+import {clearBooks, loadBooks, openAddBookModal} from "./books.js";
 
 // AUTHENTICATION FUNCTIONS
 function showAuth()
@@ -48,13 +48,11 @@ document.getElementById('register-button').addEventListener(
 	});
 
 loadGenres();
-setupGenrePicker('genre', 'genre-options');
-setupGenrePicker('edit-genre', 'edit-genre-options');
+setupGenrePicker('book-genre', 'book-genre-options');
 
 
-Object.assign(window, {
-	openAddModal, closeAddModal, closeEditModal, logout
-});
+Object.assign(window, {openAddBookModal, closeBookModal, logout});
+
 setSessionExpiredHandler(() =>{
 	logout();
 	showError('Session expired. Please log in again.');

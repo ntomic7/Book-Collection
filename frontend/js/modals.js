@@ -1,21 +1,12 @@
-export function openAddModal()
+export function openBookModal(heading, submitLabel)
 {
-    document.getElementById('add-modal-overlay').classList.add('active');
+    document.getElementById('book-modal-title').textContent = heading;
+    document.getElementById('book-submit').textContent = submitLabel;
+    document.getElementById('book-modal-overlay').classList.add('active');
 }
 
-export function closeAddModal()
+export function closeBookModal()
 {
-    document.getElementById('add-modal-overlay').classList.remove('active');
-    document.getElementById('add-book-form').reset();
-}
-
-export function openEditModal()
-{
-    document.getElementById('edit-modal-overlay').classList.add('active');
-}
-
-export function closeEditModal()
-{
-    document.getElementById('edit-modal-overlay').classList.remove('active');
-    document.getElementById('edit-book-form').reset();
+    document.getElementById('book-modal-overlay').classList.remove('active');
+    document.getElementById('book-form').reset();
 }

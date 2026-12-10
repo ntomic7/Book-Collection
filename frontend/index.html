@@ -13,107 +13,20 @@
 <div id="error-banner" class="error-banner" role="alert"></div>
 
 <!-- Login / register -->
-<div id="auth-section" class="hidden">
-    <h2>Log in or register</h2>
-    <form id="auth-form">
-        <input type="text" id="auth-username" placeholder="Username"
-               aria-label="Username" autocomplete="username" required>
-        <input type="password" id="auth-password" placeholder="Password"
-               aria-label="Password" autocomplete="current-password" required>
-        <button type="submit">Log in</button>
-        <button type="button" id="register-button" class="cancel-button">Register</button>
-    </form>
-</div>
+<div id="auth-section" class="hidden" data-include="partials/auth.html"></div>
 
 <!-- The app (shown after login) -->
 <div id="app-section" class="hidden">
 
-    <div class="toolbar">
-        <button id="add-book-button" onclick="openAddModal()">+ Add Book</button>
-        <button id="logout-button" class="cancel-button" onclick="logout()">Log out</button>
-    </div>
-
-    <div class="toolbar">
-        <input type="text" id="search-box" placeholder="Search by title..."
-               aria-label="Search by title">
-        <select id="sort-select" aria-label="Sort books">
-            <option value="newest">Newest first</option>
-            <option value="title-asc">Title (A-Z)</option>
-            <option value="title-desc">Title (Z-A)</option>
-            <option value="author-asc">Author (A-Z)</option>
-            <option value="genre-asc">Genre (A-Z)</option>
-            <option value="rating-desc">Rating (high to low)</option>
-            <option value="rating-asc">Rating (low to high)</option>
-        </select>
-    </div>
-
-    <div id="status-tabs" class="status-tabs">
-        <button type="button" class="tab active" data-status="all">All</button>
-        <button type="button" class="tab" data-status="want_to_read">Want to read</button>
-        <button type="button" class="tab" data-status="reading">Reading</button>
-        <button type="button" class="tab" data-status="finished">Finished</button>
-    </div>
+    <div data-include="partials/controls.html"></div>
 
     <div id="book-list"></div>
 
-    <!-- Add modal -->
-    <div id="add-modal-overlay" class="modal-overlay">
-        <div class="modal">
-            <h3>Add a Book</h3>
-            <form id="add-book-form">
-                <input type="text" id="title" placeholder="Title"
-                       aria-label="Title" required>
-                <input type="text" id="author" placeholder="Author"
-                       aria-label="Author" required>
-                <div class="genre-picker">
-                    <input type="text" id="genre" placeholder="Genre"
-                           aria-label="Genre" autocomplete="off" required>
-                    <div class="genre-options" id="genre-options"></div>
-                </div>
-                <select id="status" aria-label="Status">
-                    <option value="want_to_read">Want to read</option>
-                    <option value="reading">Reading</option>
-                    <option value="finished">Finished</option>
-                </select>
-                <input type="number" id="rating" placeholder="Rating (1-5)"
-                       aria-label="Rating" min="1" max="5" class="hidden">
-                <button type="submit">Add Book</button>
-                <button type="button" class="cancel-button"
-                        onclick="closeAddModal()">Cancel</button>
-            </form>
-        </div>
-    </div>
-
-    <!-- Edit modal -->
-    <div id="edit-modal-overlay" class="modal-overlay">
-        <div class="modal">
-            <h3>Edit Book</h3>
-            <form id="edit-book-form">
-                <input type="text" id="edit-title" placeholder="Title"
-                       aria-label="Title" required>
-                <input type="text" id="edit-author" placeholder="Author"
-                       aria-label="Author" required>
-                <div class="genre-picker">
-                    <input type="text" id="edit-genre" placeholder="Genre"
-                           aria-label="Genre" autocomplete="off" required>
-                    <div class="genre-options" id="edit-genre-options"></div>
-                </div>
-                <select id="edit-status" aria-label="Status">
-                    <option value="want_to_read">Want to read</option>
-                    <option value="reading">Reading</option>
-                    <option value="finished">Finished</option>
-                </select>
-                <input type="number" id="edit-rating" placeholder="Rating (1-5)"
-                       aria-label="Rating" min="1" max="5" class="hidden">
-                <button type="submit">Save Changes</button>
-                <button type="button" class="cancel-button"
-                        onclick="closeEditModal()">Cancel</button>
-            </form>
-        </div>
-    </div>
+    <!-- Add / Edit modal -->
+    <div id="book-modal-overlay" class="modal-overlay" data-include="partials/book-modal.html"></div>
 
 </div>
 
-<script type="module" src="js/main.js"></script>
+<script type="module" src="js/app.js"></script>
 </body>
 </html>

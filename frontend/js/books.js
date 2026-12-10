@@ -1,7 +1,7 @@
 import {API} from "./config.js";
 import {authFetch} from "./auth.js";
 import {showError, extractErrorMessage} from "./errors.js";
-import {openEditModal, closeEditModal, closeAddModal} from "./modals.js";
+import {openBookModal, closeBookModal} from "./modals.js";
 
 let allBooks = [];
 let editingId = null;
@@ -38,8 +38,7 @@ function setUpStatusField(statusId, ratingId)
     sync();
     return sync;
 }
-const syncAddStatus = setUpStatusField('status', 'rating');
-const syncEditStatus = setUpStatusField('edit-status', 'edit-rating');
+const syncBookStatus = setUpStatusField('book-status', 'book-rating');
 
 // SHOW BOOKS FUNCS
 const SORTERS = {
@@ -130,76 +129,48 @@ document.getElementById('status-tabs').addEventListener('click', function(event)
 });
 
 // ADD NEW BOOK
-document.getElementById('add-book-form').addEventListener(
-    'submit', async function(event)
-    {
-        event.preventDefault();
+export function openAddBookModal()
+{
+    editingId = null;
+    document.getElementById('book-form').reset();
+    openBookModal('Add a Book', 'Add Book');
+}
 
-        const status = document.getElementById('status').value;
-        const newBook =
-            {
-                title: document.getElementById('title').value,
-                author: document.getElementById('author').value,
-                genre: document.getElementById('genre').value,
-                status: status,
-                rating: parseInt(document.getElementById('rating').value)
-            };
+document.getElementById('book-form').addEventListener('submit', async function(event)
+{
+    event.preventDefault();
 
-        const response = await authFetch(`${API}/books`,
-            {
-                method: 'POST',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify(newBook)
-            });
+    const status = document.getElementById('book-status').value;
 
-        if(!response.ok)
-        {
-            const error = await response.json();
-            showError(extractErrorMessage(error));
-            return;
-        }
+    const book = {
+        title: document.getElementById('book-title').value,
+        author: document.getElementById('book-author').value,
+        genre: document.getElementById('book-genre').value,
+        status: status,
+        rating: status === 'finished' ?
+        parseInt(document.getElementById('book-rating').value) : null,
+    };
 
-        document.getElementById('add-book-form').reset();
+    const isEditing = editingId !== null;
+    const url = isEditing ? `${API}/books/${editingId}` : `${API}/books`;
+    const method = isEditing ? 'PUT' : 'POST';
 
-        loadBooks();
-        closeAddModal();
+    const response = await authFetch(url, {
+        method: method,
+        headers: {'Content-Type' : 'application/json'},
+        body: JSON.stringify(book)
     });
 
-// UPDATE BOOK
-document.getElementById('edit-book-form').addEventListener(
-    'submit', async function(event)
-    {
-        event.preventDefault();
+    if(!response.ok){
+        const error = await response.json();
+        showError(extractErrorMessage(error));
+        return;
+    }
 
-        const status = document.getElementById('edit-status').value;
-        const updatedBook =
-            {
-                title: document.getElementById('edit-title').value,
-                author: document.getElementById('edit-author').value,
-                genre: document.getElementById('edit-genre').value,
-                status: status,
-                rating: parseInt(document.getElementById('edit-rating').value)
-            };
-
-        const response = await authFetch(`${API}/books/${editingId}`,
-            {
-                method: 'PUT',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify(updatedBook)
-            }
-        );
-
-        if(!response.ok)
-        {
-            const error = await response.json();
-            showError(extractErrorMessage(error));
-            return;
-        }
-
-        document.getElementById('edit-book-form').reset();
-        loadBooks();
-        closeEditModal();
-    });
+    closeBookModal();
+    editingId = null;
+    loadBooks();
+});
 
 // EDIT AND DELETE BUTTON LISTENER
 document.getElementById('book-list').addEventListener('click',
@@ -218,15 +189,16 @@ document.getElementById('book-list').addEventListener('click',
 function startEdit(id)
 {
     const book = allBooks.find(book => book.id === id);
+    if(!book) return;
 
     editingId = id;
-    document.getElementById('edit-title').value = book.title;
-    document.getElementById('edit-author').value = book.author;
-    document.getElementById('edit-genre').value = book.genre;
-    document.getElementById('edit-status').value = book.status;
-    document.getElementById('edit-rating').value = book.rating;
-    syncEditStatus();
-    openEditModal();
+    document.getElementById('book-title').value = book.title;
+    document.getElementById('book-author').value = book.author;
+    document.getElementById('book-genre').value = book.genre;
+    document.getElementById('book-status').value = book.status;
+    document.getElementById('book-rating').value = book.rating;
+    syncBookStatus();
+    openBookModal('Edit Book', 'Save Changes');
 }
 
 // DELETE BOOK

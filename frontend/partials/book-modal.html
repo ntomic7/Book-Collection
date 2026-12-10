@@ -1,0 +1,24 @@
+<div class="modal">
+    <h3 id="book-modal-title">Add a Book</h3>
+    <form id="book-form">
+        <input type="text" id="book-title" placeholder="Title"
+               aria-label="Title" required>
+        <input type="text" id="book-author" placeholder="Author"
+               aria-label="Author" required>
+        <div class="genre-picker">
+            <input type="text" id="book-genre" placeholder="Genre"
+                   aria-label="Genre" autocomplete="off" required>
+            <div class="genre-options" id="book-genre-options"></div>
+        </div>
+        <select id="book-status" aria-label="Status">
+            <option value="want_to_read">Want to read</option>
+            <option value="reading">Reading</option>
+            <option value="finished">Finished</option>
+        </select>
+        <input type="number" id="book-rating" placeholder="Rating (1-5)"
+               aria-label="Rating" min="1" max="5" class="hidden">
+        <button type="submit" id="book-submit">Add Book</button>
+        <button type="button" class="cancel-button"
+                onclick="closeBookModal()">Cancel</button>
+    </form>
+</div>
