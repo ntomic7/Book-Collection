@@ -8,15 +8,15 @@ DEMO_USERS = {
         "books": [
             ("Mistborn", "Brandon Sanderson", "Fantasy", 5, "finished"),
             ("Red Rising", "Pierce Brown", "Science Fiction", None, "reading"),
-            ("Dracula", "Bram Stoker", "Horror", None, "want_to_read"),
+            ("A Court of Thorns and Roses", "Sarah J. Maas", "Fantasy", None, "want_to_read"),
         ],
     },
     "demo_2": {
         "password": "demo12345",
         "books": [
-            ("1984", "George Orwell", "Dystopian", 5),
-            ("Dracula", "Bram Stoker", "Horror", 4),
-            ("Gone Girl", "Gillian Flynn", "Thriller", 3),
+            ("1984", "George Orwell", "Dystopian", 5, "finished"),
+            ("Dracula", "Bram Stoker", "Horror", None, "want_to_read"),
+            ("Gone Girl", "Gillian Flynn", "Thriller", None, "want_to_read"),
         ],
     },
 }
