@@ -50,8 +50,16 @@ document.getElementById('register-button').addEventListener(
 loadGenres();
 setupGenrePicker('book-genre', 'book-genre-options');
 
+document.getElementById('add-book-button').addEventListener('click', openAddBookModal);
+document.getElementById('logout-button').addEventListener('click', logout);
 
-Object.assign(window, {openAddBookModal, closeBookModal, logout});
+document.getElementById('book-cancel').addEventListener('click', closeBookModal);
+document.addEventListener('keydown', function(event) {
+	if (event.key === 'Escape') closeBookModal();
+});
+document.getElementById('book-modal-overlay').addEventListener('click', function(event) {
+	if (event.target === this) closeBookModal();
+});
 
 setSessionExpiredHandler(() =>{
 	logout();
