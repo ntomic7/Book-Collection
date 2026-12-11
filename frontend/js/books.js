@@ -76,6 +76,40 @@ const SORTERS = {
     'rating-asc': thenBy(byRating(1), byTitle),
 }
 
+// SAVE CURRENT TABS
+const PREFS_KEY = 'bookPrefs';
+function loadPrefs(){
+    try{
+        return JSON.parse(localStorage.getItem(PREFS_KEY)) || {};
+    }catch{
+        return {};
+    }
+}
+function savePrefs(){
+    try{
+        localStorage.setItem(PREFS_KEY, JSON.stringify({
+            sort: document.getElementById('sort-select').value,
+            status: currentStatus,
+        }));
+    } catch{
+    }
+}
+
+function applySavedPrefs(){
+    const prefs = loadPrefs();
+
+    if(SORTERS[prefs.sort]){
+        document.getElementById('sort-select').value = prefs.sort
+    }
+
+    if(['all', 'want_to_read', 'reading', 'finished'].includes(prefs.status)){
+        currentStatus = prefs.status;
+        document.querySelectorAll('#status-tabs .tab').forEach(tab =>
+            tab.classList.toggle('active', tab.dataset.status === currentStatus));
+    }
+}
+applySavedPrefs();
+
 // SHOW BOOKS
 function updateList()
 {
@@ -96,7 +130,7 @@ function renderBooks(books)
     if(books.length === 0){
         const message = allBooks.length === 0 ?
             'No books yet. Click "+Add book" to add your first one.' :
-            'No books match your search.';
+            'No books match your search ot filter.';
         listDiv.innerHTML = `<p class="empty-message">${message}</p>`;
         return;
     }
@@ -140,7 +174,10 @@ export async function loadBooks()
 document.getElementById('search-box').addEventListener('input', updateList);
 
 // SORT BOOKS
-document.getElementById('sort-select').addEventListener('change', updateList);
+document.getElementById('sort-select').addEventListener('change', () => {
+    savePrefs();
+    updateList();
+});
 
 document.getElementById('status-tabs').addEventListener('click', function(event)
 {
@@ -148,6 +185,7 @@ document.getElementById('status-tabs').addEventListener('click', function(event)
     if (!tab) return;
 
     currentStatus = tab.dataset.status;
+    savePrefs();
 
     document.querySelectorAll('#status-tabs .tab').forEach(t =>
         t.classList.toggle('active', t === tab));
