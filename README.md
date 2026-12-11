@@ -1,5 +1,7 @@
 # Book Collection
 
+![Tests](https://github.com/ntomic7/Book-Collection/actions/workflows/tests.yml/badge.svg)
+
 A full-stack app for managing a
 personal book library. Each user registers,
 logs in, and sees only their books.
@@ -60,7 +62,20 @@ To stop it, press Ctrl+C. To also delete the database and start fresh, run `dock
 | demo_1 | demo12345 |
 | demo_2 | demo12345 |
 
-The two accounts have different collections, which shows that data is isolated per user. Their books are reset each time the containers start. You can also register your own account.
+The two accounts have different collections, which shows that data is isolated per user.
+Their books are reset each time the containers start. You can also register your own account.
+
+## Tests
+
+```
+cd backend
+pip install -r requirements-dev.txt
+pytest
+```
+
+The tests need a local Postgres with an empty database called `book_collection_test`,
+and use the connection settings from `backend/.env`. They rebuild the tables from 
+`db/schema.sql` and refuse to run against any database whose name doesn't end in `_test`.
 
 ## Project structure
 
@@ -78,17 +93,28 @@ docs/        screenshots used in this README
 
 ## Design notes
 
-- **Authentication:** passwords are hashed with Argon2. Login returns a signed JWT that expires after 60 minutes, and every book route reads the user id from the verified token, never from the request body.
-- **Authorization:** book queries include `AND user_id = ...`, so asking for another user's book returns 404, the same as for a book that doesn't exist.
-- **One rule, three layers:** a book has a rating only if it is finished. This is enforced by a database `CHECK` constraint, by a Pydantic validator in the API, and by the form, which only shows the rating field for finished books.
-- **Database:** the schema also enforces the rating range and the allowed statuses with `CHECK` constraints, and links books to users with a foreign key.
-- **Frontend safety:** user text is HTML-escaped before it is rendered, and the Edit and Delete buttons carry only a book id, so nothing a user types ends up inside inline JavaScript.
-- **Frontend structure:** one reusable modal handles both adding and editing, and one listener on the book list handles every Edit and Delete button.
-- **Token storage:** the token lives in `localStorage`. That's simple, but an XSS bug could expose it. HttpOnly cookies would be the more secure choice for production.
+- **Authentication:** passwords are hashed with Argon2. Login returns a signed 
+    JWT that expires after 60 minutes, and every book route reads the user id 
+    from the verified token, never from the request body.
+- **Authorization:** book queries include `AND user_id = ...`, so asking for 
+    another user's book returns 404, the same as for a book that doesn't exist.
+- **One rule, three layers:** a book has a rating only if it is finished. 
+    This is enforced by a database `CHECK` constraint, by a Pydantic validator 
+    in the API, and by the form, which only shows the rating field for finished books.
+- **Database:** the schema also enforces the rating range and the allowed statuses 
+    with `CHECK` constraints, and links books to users with a foreign key.
+- **Frontend safety:** user text is HTML-escaped before it is rendered, and the 
+    Edit and Delete buttons carry only a book id, so nothing a user types ends up 
+    inside inline JavaScript.
+- **Frontend structure:** one reusable modal handles both adding and editing, 
+    and one listener on the book list handles every Edit and Delete button.
+- **Token storage:** the token lives in `localStorage`. That's simple, 
+    but an XSS bug could expose it. HttpOnly cookies would be the more secure choice for production.
 
 ## Known limitations and possible improvements
 
-- Database migrations: `schema.sql` only runs when the database is first created, so a schema change needs `docker compose down -v` or a migration tool like Alembic
+- Database migrations: `schema.sql` only runs when the database is first created, 
+    so a schema change needs `docker compose down -v` or a migration tool like Alembic
 - Pagination for large collections, with sorting done on the server
 - Rate limiting on the login route
 - Refresh tokens and httpOnly cookies
