@@ -1,11 +1,13 @@
 # Book Collection
 
+
 ![Tests](https://github.com/ntomic7/Book-Collection/actions/workflows/tests.yml/badge.svg)
 
 A full-stack app for managing a
 personal book library. Each user registers,
 logs in, and sees only their books.
 
+![Demo of the app](docs/demo.gif)
 ![Book list](docs/books.png)
 
 ## Features
