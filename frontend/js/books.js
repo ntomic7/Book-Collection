@@ -40,16 +40,43 @@ function setUpStatusField(statusId, ratingId)
 }
 const syncBookStatus = setUpStatusField('book-status', 'book-rating');
 
-// SHOW BOOKS FUNCS
-const SORTERS = {
-    'newest': (a, b) => b.id - a.id,
-    'title-asc': (a, b) => a.title.localeCompare(b.title),
-    'title-desc': (a, b) => b.title.localeCompare(a.title),
-    'author-asc': (a, b) => a.author.localeCompare(b.author),
-    'genre-asc': (a, b) => a.genre.localeCompare(b.genre),
-    'rating-desc': (a, b) => b.rating - a.rating,
-    'rating-asc': (a, b) => a.rating - b.rating,
+// SORT
+function thenBy(...comparers)
+{
+    return (a, b) => {
+        for (const compare of comparers){
+            const result = compare(a, b);
+            if(result !== 0) return result;
+        }
+        return 0;;
+    };
 }
+function byRating(direction)
+{
+    return (a, b) => {
+        if(a.rating === null && b.rating === null) return 0;
+        if(a.rating === null) return 1;
+        if(b.rating === null) return -1;
+        return direction * (a.rating - b.rating);
+    };
+}
+
+const byNewest = (a, b) => b.id - a.id;
+const byTitle  = (a, b) => a.title.localeCompare(b.title);
+const byAuthor = (a, b) => a.author.localeCompare(b.author);
+const byGenre  = (a, b) => a.genre.localeCompare(b.genre);
+
+const SORTERS = {
+    'newest': byNewest,
+    'title-asc': thenBy(byTitle, byNewest),
+    'title-desc': thenBy((a, b) => byTitle(b, a), byNewest),
+    'author-asc': thenBy(byAuthor, byTitle),
+    'genre-asc': thenBy(byGenre, byTitle),
+    'rating-desc': thenBy(byRating(-1), byTitle),
+    'rating-asc': thenBy(byRating(1), byTitle),
+}
+
+// SHOW BOOKS
 function updateList()
 {
     const query = document.getElementById('search-box').value.toLowerCase();
